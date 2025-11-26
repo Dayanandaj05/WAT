@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Universal Project</title>
+    <style>
+        /* [Style]: Simple 2-column layout */
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f9; display: flex; gap: 20px; }
+        .form-section { width: 35%; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .list-section { width: 65%; }
+        
+        /* [Style]: Inputs */
+        input, select { width: 100%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        
+        /* [Style]: Error Box (Hidden by default) */
+        #js-error-box {
+            display: none; background: #f8d7da; color: #721c24; 
+            padding: 10px; margin-bottom: 15px; border: 1px solid #f5c6cb;
+        }
+
+        button { background: #007bff; color: white; padding: 10px; border: none; width: 100%; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #333; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT SIDE: FORMS -->
+    <div class="form-section">
+        
+        <!-- [UI]: JS Error Box -->
+        <div id="js-error-box"></div>
+
+        <!-- [UI]: Server Error Box -->
+        <% if (error) { %>
+            <div style="background:#ffeeba; color:#856404; padding:10px; margin-bottom:15px;">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <!-- === ADD FORM === -->
+        <h2>Add New Record</h2>
+        <!-- [Action]: onsubmit calls the JS function below -->
+        <form action="/add" method="POST" onsubmit="return validateForm()">
+            
+            <label>Unique ID:</label>
+            <input type="text" name="uniqueId" id="uid" placeholder="e.g. 101">
+
+            <label>Name:</label>
+            <input type="text" name="strData" id="name" placeholder="e.g. John Doe">
+
+            <label>Value (Age/Price):</label>
+            <input type="number" name="numData" id="num" placeholder="e.g. 25">
+
+            <label>Department:</label>
+            <select name="selectData" id="dept">
+                <option value="">-- Select --</option>
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="Mech">Mechanical</option>
+                <option value="Civil">Civil</option>
+            </select>
+
+            <label>Status:</label><br>
+            <input type="radio" name="radioData" value="Active" checked style="width:auto;"> Active
+            <input type="radio" name="radioData" value="Inactive" style="width:auto;"> Inactive
+            <br><br>
+
+            <label>Date:</label>
+            <input type="date" name="dateData" id="date">
+
+            <label>Skills:</label><br>
+            <input type="checkbox" name="multiData" value="Coding" style="width:auto;"> Coding
+            <input type="checkbox" name="multiData" value="Design" style="width:auto;"> Design
+            <br><br>
+
+            <button type="submit">Save Record</button>
+        </form>
+
+        <br><hr><br>
+
+        <!-- === UPDATE FORM (New Addition) === -->
+        <h3>Update Record</h3>
+        <form action="/update" method="POST">
+            <input type="text" name="uniqueId" placeholder="ID to Update" required>
+            <input type="text" name="strData" placeholder="New Name">
+            <input type="number" name="numData" placeholder="New Value">
+            <button style="background: #28a745;">Update Details</button>
+        </form>
+
+        <br><hr><br>
+        
+        <!-- === DELETE FORM === -->
+        <h3>Delete Record</h3>
+        <form action="/delete" method="POST">
+            <input type="text" name="uniqueId" placeholder="ID to Delete" required>
+            <button style="background: #dc3545;">Delete</button>
+        </form>
+    </div>
+
+    <!-- RIGHT SIDE: TABLE -->
+    <div class="list-section">
+        <form action="/search" method="GET" style="display:flex; gap:10px;">
+            <input type="text" name="q" placeholder="Search..." style="margin:0;">
+            <button style="width:auto;">Search</button>
+            <a href="/"><button type="button" style="background:#6c757d; width:auto;">Reset</button></a>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Num</th>
+                    <th>Dept</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Skills</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% items.forEach(item => { %>
+                <tr>
+                    <td><b><%= item.uniqueId %></b></td>
+                    <td><%= item.strData %></td>
+                    <td><%= item.numData %></td>
+                    <td><%= item.selectData %></td>
+                    <td><%= item.radioData %></td>
+                    <td><%= item.dateData ? item.dateData.toDateString() : '' %></td>
+                    <td><%= item.multiData %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- === JAVASCRIPT VALIDATION === -->
+    <script>
+        function validateForm() {
+            // [Step 1]: Get HTML elements
+            var errorBox = document.getElementById("js-error-box");
+            var idInput = document.getElementById("uid").value;
+            var nameInput = document.getElementById("name").value;
+            var numInput = document.getElementById("num").value;
+            var deptInput = document.getElementById("dept").value;
+            var dateInput = document.getElementById("date").value;
+            
+            var msg = ""; // Store error text here
+
+            // [Step 2]: Validation Logic
+            
+            // Regex: Letters & Numbers only
+            var idPattern = /^[A-Za-z0-9]+$/; 
+
+            // Rule A: ID Check
+            if (idInput == "") {
+                msg = "❌ ID cannot be empty.";
+            } else if (!idPattern.test(idInput)) {
+                msg = "❌ ID must be alphanumeric (No symbols).";
+            }
+
+            // Rule B: Name Length
+            else if (nameInput.length < 3) {
+                msg = "❌ Name must be 3+ characters.";
+            }
+
+            // Rule C: Number Range
+            else if (numInput == "" || numInput < 1) {
+                msg = "❌ Value must be positive.";
+            }
+
+            // Rule D: Dropdown
+            else if (deptInput == "") {
+                msg = "❌ Please pick a department.";
+            }
+
+            // Rule E: Date
+            else if (dateInput == "") {
+                msg = "❌ Please pick a date.";
+            }
+
+            // [Step 3]: Final Decision
+            if (msg != "") {
+                errorBox.innerHTML = msg;       // Show text
+                errorBox.style.display = "block"; // Make box visible
+                return false;                   // STOP form
+            } else {
+                return true;                    // SUBMIT form
+            }
+        }
+    </script>
+
+</body>
+</html>

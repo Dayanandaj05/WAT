@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Solution</title>
+    <!-- <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .box { border: 1px solid black; padding: 15px; margin-bottom: 20px; background: #fff; }
+        input, button { display: block; width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        button { background: #333; color: white; cursor: pointer; }
+        .output { background: #eee; padding: 10px; font-family: monospace; white-space: pre-wrap; border: 1px solid #ccc; }
+        .msg { background: lightgreen; padding: 10px; text-align: center; margin-bottom: 20px; }
+        h3 { border-bottom: 1px solid #000; margin-top: 0; }
+    </style> -->
+</head>
+<body>
+
+    <h1>File Handling Exam</h1>
+
+    <% if(msg) { %> <div class="msg"><%= msg %></div> <% } %>
+
+    <!-- PROBLEM 1 -->
+    <div class="box">
+        <h3>1. Employee Login (JSON)</h3>
+        <form action="/p1/add" method="POST">
+            <input type="text" name="field1" placeholder="Emp ID" required>
+            <input type="date" name="date" required>
+            <button>Add Record</button>
+        </form>
+        <hr>
+        <form action="/p1/action" method="POST">
+            <label>Check Date:</label>
+            <input type="date" name="searchVal" required>
+            <button>Count</button>
+        </form>
+        <% if (p1Result) { %> <p style="color: red;">Result Count: <%= p1Result %></p> <% } %>
+        <p>File: EmpLogin.txt</p>
+        <div class="output"><%= p1Data %></div>
+    </div>
+
+    <!-- PROBLEM 2 -->
+    <div class="box">
+        <h3>2. Retail Inventory (CSV)</h3>
+        <form action="/p2/add" method="POST">
+            <input type="text" name="col1" placeholder="Prod ID" required>
+            <input type="text" name="col2" placeholder="Description" required>
+            <input type="number" name="col3" placeholder="Stock" required>
+            <button>Add Row</button>
+        </form>
+        <hr>
+        <form action="/p2/update" method="POST">
+            <p>Logic: If Stock < 10, Add 50.</p>
+            <button>Update Stock File</button>
+        </form>
+        <p>File: Products.csv</p>
+        <div class="output"><%= p2Data %></div>
+    </div>
+
+    <!-- PROBLEM 3 -->
+    <div class="box">
+        <h3>3. Food Orders (Total Sales)</h3>
+        <form action="/p3/add" method="POST">
+            <input type="text" name="name" placeholder="Item Name" required>
+            <input type="number" name="value" placeholder="Price" required>
+            <button>Add Order</button>
+        </form>
+        <hr>
+        <h2>Total Sales: <%= calculatedValue %></h2>
+        <p>File: Orders.json</p>
+        <div class="output"><%= p3Data %></div>
+    </div>
+
+</body>
+</html>
